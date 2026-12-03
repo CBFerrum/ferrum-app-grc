@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1
+
+The risk dashboard opens inside the app: a "Risk overview" page, linked from the register for anyone who may read risks, shows "Risk and compliance" with each figure read as the viewer, and a Print button prints it from the browser. No server, package or database change.
+
 ## 0.13.0
 
 Needs the platform with dashboards (Studio, S8). The app now ships a dashboard, "Risk and compliance": number cards for high and critical risks, overdue findings, controls not effective and acceptances ending within 30 days, a risk heat map, and charts of risks by level, open findings by severity and controls by last test result. It is shared with Risk Manager and Risk Approver; each person sees only the figures of what they may read. Package `grc` 0.11.2. No database change.

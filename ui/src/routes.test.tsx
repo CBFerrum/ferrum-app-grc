@@ -15,17 +15,25 @@ import { GRC_PACKAGES, routes } from "./routes";
 vi.setConfig({ testTimeout: 30000 });
 
 let write = "none";
+let riskRead = "all";
+let dashboards: unknown[] = [];
 /** Policy's description as the server gives it, its fields left out: the home reads only its rights. */
-const policyMeta = (w: string) => ({
-  name: "Policy", label: "Policy", label_plural: "Policies", kind: "master", module: "grc", package: "grc", title_field: "title", custom: false, description: null, icon: null,
+const entityMeta = (name: string, w: string, read = "all") => ({
+  name, label: name, label_plural: name, kind: "master", module: "grc", package: "grc", title_field: "title", custom: false, description: null, icon: null,
   actions: [], approvals: {}, children: {}, company_scoped: false, fields: [], form: [], linked_from: [], list: { columns: [], sort: "title asc" }, mergeable: false,
   numbering: null, published_lists: [], rules: [], search_fields: [], submittable: false, targets: [], workflow: null,
-  permissions: { read: "all", write: w, create: w, delete: "none", export: "none", import: "none", submit: "none", cancel: "none", actions: [] },
+  permissions: { read, write: w, create: w, delete: "none", export: "none", import: "none", submit: "none", cancel: "none", actions: [] },
 });
 const asks = [
   { id: "a1", policy: "p1", _titles: { policy: "Handbook" }, person: "pat@secure.test", revision: 2, due_on: "2026-12-18", status: "Due", overdue: false },
   { id: "a2", policy: "p2", _titles: { policy: "Clean desk" }, person: "pat@secure.test", revision: 1, due_on: "2026-11-10", status: "Due", overdue: true },
 ];
+
+const dashboardRow = { id: "d1", label: "Risk and compliance", is_standard: true, updated_at: "", mine: false, module: "grc", sharing: "roles", description: null, refresh_interval: null };
+const dashboardData = {
+  dashboard: { id: "d1", label: "Risk and compliance", filters: [] }, filters: {},
+  items: [{ i: "high", x: 0, y: 0, w: 3, h: 2, widget: { type: "card", card: { id: "k1", label: "GRC high and critical risks", format: "int" }, value: "7", previous: null, delta: null, delta_percent: null, direction: null, drill_down: null, meta: null, sparkline: null } }],
+};
 
 const assessments = [{ id: "c1", title: "2026 assessment", framework: "f1", _titles: { framework: "Our baseline" }, status: "In Progress", coverage: "66.67" }];
 
@@ -49,7 +57,10 @@ beforeEach(() => {
       const json = (b: unknown) => new Response(JSON.stringify(b), { status: 200, headers: { "content-type": "application/json" } });
       if (path === "/api/auth/me") return json(me);
       if (path === "/api/meta") return json({ entities: [], modules: [], reports: [] });
-      if (path === "/api/meta/Policy") return json(policyMeta(write));
+      if (path === "/api/meta/Policy") return json(entityMeta("Policy", write));
+      if (path === "/api/meta/Risk") return json(entityMeta("Risk", "none", riskRead));
+      if (path === "/api/app/studio/dashboards") return json({ rows: dashboards });
+      if (path === "/api/app/studio/dashboards/d1/data") return json(dashboardData);
       if (path === "/api/v1/PolicyAttestation") return json({ rows: asks, total: asks.length });
       if (path === "/api/v1/ContinuityPlan") return json({ rows: plans, total: plans.length });
       if (path === "/api/v1/Incident") return json({ rows: incidents, total: incidents.length });
@@ -59,9 +70,13 @@ beforeEach(() => {
   );
   setFrameMode("app", GRC_PACKAGES);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  riskRead = "all";
+  dashboards = [];
+});
 
-async function home() {
+async function open(path: string, ready: string) {
   const host = document.createElement("div");
   document.body.append(host);
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -69,18 +84,20 @@ async function home() {
   await act(async () => {
     root.render(
       <QueryClientProvider client={qc}>
-        <RouterProvider router={createMemoryRouter(routes, { initialEntries: ["/"] })} />
+        <RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />
       </QueryClientProvider>,
     );
   });
   // Until the page has loaded (its Policies queue is drawn), at most ten seconds on a busy machine.
-  for (let i = 0; i < 400 && !(host.textContent ?? "").includes("Policies"); i++) await act(async () => void (await new Promise((r) => setTimeout(r, 25))));
+  for (let i = 0; i < 400 && !(host.textContent ?? "").includes(ready); i++) await act(async () => void (await new Promise((r) => setTimeout(r, 25))));
   const text = host.textContent ?? "";
   const links = [...host.querySelectorAll("a")].map((a) => a.getAttribute("href"));
   await act(async () => root.unmount());
   host.remove();
   return { text, links };
 }
+
+const home = () => open("/", "Policies");
 
 describe("the home", () => {
   it("a reader's home lists what they owe", async () => {
@@ -126,5 +143,33 @@ describe("the home", () => {
     const { text } = await home();
     expect(text).toContain("Awaiting acknowledgement");
     expect(text).toContain("pat@secure.test");
+  });
+});
+
+describe("the overview", () => {
+  it("the overview shows the shipped dashboard", async () => {
+    dashboards = [{ ...dashboardRow, id: "copy", is_standard: false }, dashboardRow];
+    const { text } = await open("/overview", "GRC high and critical risks");
+    expect(text).toContain("Risk overview");
+    expect(text).toContain("GRC high and critical risks");
+    expect(text).toContain("7");
+  });
+
+  it("the overview says when the dashboard is not here", async () => {
+    dashboards = [{ ...dashboardRow, is_standard: false }];
+    const { text } = await open("/overview", "This dashboard is not here");
+    expect(text).toContain("This dashboard is not here");
+  });
+
+  it("the home links to the overview for someone who reads risks", async () => {
+    riskRead = "all";
+    const { links } = await home();
+    expect(links).toContain("/overview");
+  });
+
+  it("and not for someone who does not", async () => {
+    riskRead = "none";
+    const { links } = await home();
+    expect(links).not.toContain("/overview");
   });
 });

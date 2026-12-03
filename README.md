@@ -438,7 +438,7 @@ Compared with ServiceNow GRC (Integrated Risk Management), Archer, MetricStream,
 
 ¹ Frameworks and requirements as records, mapped from controls; one library shipped (NIST CSF 2.0 functions and categories); no mapping between frameworks.
 ² Steps with owners and days, and a required retest; no reminders or approval per step.
-³ The home page lists queues; there is no heat map or shipped report.
+³ Heat map and dashboard in Studio and in GRC's overview; printed from the browser; no board-pack document.
 ⁴ Same platform and database as the other Ferrum apps; no connector that collects evidence from them yet.
 ⁵ On-premises or private cloud options exist for some products.
 ⁶ Eramba has a free community edition and a paid enterprise edition.
