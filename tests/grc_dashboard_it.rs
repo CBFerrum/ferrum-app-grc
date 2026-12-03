@@ -28,7 +28,8 @@ async fn scenario() {
     let mut hooks = HookRegistry::default();
     ferrum_domain::register(&mut hooks);
     ferrum_app_grc::register(&mut hooks);
-    hooks.app("studio", &studio_pkgs, ferrum_studio::register).own("studio", &studio_pkgs);
+    let studio: Vec<String> = studio_pkgs.iter().map(|p| p.name().to_string()).collect();
+    hooks.app("studio", &studio, ferrum_studio::register).own("studio", &studio);
     let k = Kernel::boot(db, catalog, hooks, KernelSettings::default(), None).await.expect("boot");
     ferrum_domain::maintenance(&k).await.expect("partitions");
     let tenant = k
