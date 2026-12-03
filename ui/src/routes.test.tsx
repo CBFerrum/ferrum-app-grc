@@ -32,7 +32,7 @@ const asks = [
 const dashboardRow = { id: "d1", label: "Risk and compliance", is_standard: true, updated_at: "", mine: false, module: "grc", sharing: "roles", description: null, refresh_interval: null };
 const dashboardData = {
   dashboard: { id: "d1", label: "Risk and compliance", filters: [] }, filters: {},
-  items: [{ i: "high", x: 0, y: 0, w: 3, h: 2, widget: { type: "card", card: { id: "k1", label: "GRC high and critical risks", format: "int" }, value: "7", previous: null, delta: null, delta_percent: null, direction: null, drill_down: null, meta: null, sparkline: null } }],
+  items: [{ i: "high", x: 0, y: 0, w: 3, h: 2, widget: { type: "card", card: { id: "k1", label: "GRC high and critical risks", format: "int" }, value: "7", previous: null, delta: null, delta_percent: null, direction: null, drill_down: null, meta: { entity: "Risk", timezone: "UTC", sql_ms: 1, truncated: false, row_count: 1, date_range: null, compare: null }, sparkline: null } }],
 };
 
 const assessments = [{ id: "c1", title: "2026 assessment", framework: "f1", _titles: { framework: "Our baseline" }, status: "In Progress", coverage: "66.67" }];
