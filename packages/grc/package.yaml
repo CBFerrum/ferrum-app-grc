@@ -1,5 +1,5 @@
 package: grc
-version: 0.11.1
+version: 0.11.2
 label: Governance and Risk
 description: "Risks scored on a matrix with their treatment and acceptance, controls tested with evidence, policies acknowledged by revision, and findings"
 depends: [core]
@@ -162,3 +162,97 @@ handover:
   - {entity: Incident, field: owner, where: {status: [Open, Contained]}}
   - {entity: BusinessProcess, field: owner}
   - {entity: ContinuityPlan, field: owner, where: {status: [Draft, In Force]}}
+
+# The risk dashboard and heat map (S8-A-GRC). Shared with the roles that read the entities each figure counts; a figure whose
+# entity the viewer may not read is left out, never a zero (the approver sees no finding figure: Finding is a Risk Manager's).
+studio:
+  - entity: NumberCard
+    name: GRC high and critical risks
+    record:
+      module: grc
+      format: int
+      spec: {entity: Risk, filters: [[level, in, [High, Critical]]], measures: [{fn: count}]}
+      sharing: roles
+      roles: [{role: Risk Manager}, {role: Risk Approver}]
+  - entity: NumberCard
+    name: GRC overdue findings
+    record:
+      module: grc
+      format: int
+      target: "0"
+      direction: Lower is better
+      spec: {entity: Finding, filters: [[overdue, "=", true]], measures: [{fn: count}]}
+      sharing: roles
+      roles: [{role: Risk Manager}]
+  - entity: NumberCard
+    name: GRC controls not effective
+    record:
+      module: grc
+      format: int
+      target: "0"
+      direction: Lower is better
+      spec: {entity: Control, filters: [[status, "=", In Place], [effective, "=", false]], measures: [{fn: count}]}
+      sharing: roles
+      roles: [{role: Risk Manager}, {role: Risk Approver}]
+  - entity: NumberCard
+    name: GRC acceptances ending within 30 days
+    record:
+      module: grc
+      format: int
+      spec: {entity: RiskAcceptance, filters: [[status, "=", Accepted]], measures: [{fn: count}], date_range: {field: expires_on, from: today, to: today+30d}}
+      sharing: roles
+      roles: [{role: Risk Manager}, {role: Risk Approver}]
+  - entity: DashboardChart
+    name: GRC heat map
+    record:
+      module: grc
+      chart_type: matrix
+      source: query
+      x_field: current_likelihood
+      group_field: current_impact
+      spec: {entity: Risk, group_by: [{field: current_likelihood}, {field: current_impact}], measures: [{fn: count}]}
+      sharing: roles
+      roles: [{role: Risk Manager}, {role: Risk Approver}]
+  - entity: DashboardChart
+    name: GRC risks by level
+    record:
+      module: grc
+      chart_type: donut
+      source: query
+      spec: {entity: Risk, group_by: [{field: level}], measures: [{fn: count}]}
+      sharing: roles
+      roles: [{role: Risk Manager}, {role: Risk Approver}]
+  - entity: DashboardChart
+    name: GRC open findings by severity
+    record:
+      module: grc
+      chart_type: bar
+      source: query
+      spec: {entity: Finding, filters: [[status, "!=", Closed]], group_by: [{field: severity}], measures: [{fn: count}]}
+      sharing: roles
+      roles: [{role: Risk Manager}]
+  - entity: DashboardChart
+    name: GRC controls by last test result
+    record:
+      module: grc
+      chart_type: donut
+      source: query
+      spec: {entity: Control, filters: [[status, "=", In Place]], group_by: [{field: last_result}], measures: [{fn: count}]}
+      sharing: roles
+      roles: [{role: Risk Manager}, {role: Risk Approver}]
+  - entity: Dashboard
+    name: Risk and compliance
+    record:
+      module: grc
+      refresh_interval: 300
+      layout:
+        - {i: high, x: 0, y: 0, w: 3, h: 2, type: card, card: GRC high and critical risks}
+        - {i: overdue, x: 3, y: 0, w: 3, h: 2, type: card, card: GRC overdue findings}
+        - {i: weak, x: 6, y: 0, w: 3, h: 2, type: card, card: GRC controls not effective}
+        - {i: ending, x: 9, y: 0, w: 3, h: 2, type: card, card: GRC acceptances ending within 30 days}
+        - {i: heat, x: 0, y: 2, w: 6, h: 5, type: chart, chart: GRC heat map}
+        - {i: levels, x: 6, y: 2, w: 3, h: 5, type: chart, chart: GRC risks by level}
+        - {i: controls, x: 9, y: 2, w: 3, h: 5, type: chart, chart: GRC controls by last test result}
+        - {i: findings, x: 0, y: 7, w: 6, h: 4, type: chart, chart: GRC open findings by severity}
+      sharing: roles
+      roles: [{role: Risk Manager}, {role: Risk Approver}]
