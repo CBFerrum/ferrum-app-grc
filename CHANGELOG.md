@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0
+
+Needs the platform with dashboards (Studio, S8). The app now ships a dashboard, "Risk and compliance": number cards for high and critical risks, overdue findings, controls not effective and acceptances ending within 30 days, a risk heat map, and charts of risks by level, open findings by severity and controls by last test result. It is shared with Risk Manager and Risk Approver; each person sees only the figures of what they may read. Package `grc` 0.11.2. No database change.
+
 ## 0.12.1
 
 The app now says what an agent's calls are (AG-4). Completing an assessment, accepting a risk, publishing, acknowledging and retiring a policy stay a person's decision; revoking a risk acceptance and retiring a policy are destructive; publishing a policy is marked as an effect outside the installation. Nothing moves money. Package `grc` 0.11.1. No code or database change.
