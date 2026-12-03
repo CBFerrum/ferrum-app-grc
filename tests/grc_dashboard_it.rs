@@ -6,6 +6,12 @@ use ferrum_kernel::{Db, DbConfig, HookRegistry, Kernel, KernelSettings};
 use ferrum_meta::Catalog;
 use serde_json::{Value, json};
 
+/// A card's figure as text (a count is a number in the card's value).
+fn figure(v: &Value, i: &str) -> Option<String> {
+    let w = &v["items"].as_array()?.iter().find(|x| x["i"] == i)?["widget"]["value"];
+    Some(w.as_str().map_or_else(|| w.to_string(), String::from))
+}
+
 fn ids(v: &Value) -> Vec<String> {
     v["items"].as_array().unwrap().iter().map(|i| i["i"].as_str().unwrap().to_string()).collect()
 }
@@ -73,11 +79,14 @@ async fn scenario() {
     assert_eq!(ids(&all).len(), 8);
     let heat = all["items"].as_array().unwrap().iter().find(|i| i["i"] == "heat").unwrap();
     assert!(heat["widget"].to_string().contains('2'), "two risks at likelihood 3, impact 4: {heat}");
+    // Exact figures: Flood and Fire (score 12) are High, Spill (score 1) is Low; no finding is overdue.
+    assert_eq!((figure(&all, "high"), figure(&all, "overdue")), (Some("2".into()), Some("0".into())), "{all}");
 
     // The approver reads risks and controls, not findings: those two figures are left out, never a zero.
     let some = ferrum_studio::builder::dashboard_read(&k, &ra, id, &serde_json::Map::new(), false).await.expect("approver opens it");
     let got = ids(&some);
     assert!(got.contains(&"heat".to_string()) && !got.contains(&"overdue".to_string()) && !got.contains(&"findings".to_string()), "{got:?}");
+    assert_eq!(figure(&some, "high"), Some("2".into()), "the approver counts the same two high risks: {some}");
 
     // Someone the dashboard is not shared with does not find it at all.
     let none = ferrum_studio::builder::dashboard_read(&k, &reader, id, &serde_json::Map::new(), false).await;
