@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.1
+
+The app now says what an agent's calls are (AG-4). Completing an assessment, accepting a risk, publishing, acknowledging and retiring a policy stay a person's decision; revoking a risk acceptance and retiring a policy are destructive; publishing a policy is marked as an effect outside the installation. Nothing moves money. Package `grc` 0.11.1. No code or database change.
+
 ## 0.12.0
 
 Needs the same platform as 0.11.0. Package `grc` 0.11.0: metadata only.

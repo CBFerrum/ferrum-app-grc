@@ -1,6 +1,7 @@
 - name: GrcSettings
   label: Governance Settings
   kind: settings
+  agent: {money: false, decides: false, sends: false}
   module: grc
   description: "How much risk the organisation tolerates, and how often controls are tested."
   fields:
@@ -26,6 +27,7 @@
   label: Threat
   label_plural: Threats
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: threat_name
   description: Something that could cause a risk to happen.
@@ -39,6 +41,7 @@
   label: Vulnerability
   label_plural: Vulnerabilities
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: vulnerability_name
   description: A weakness a threat could use.
@@ -61,6 +64,7 @@
   label: Risk
   label_plural: Risk Register
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: title
   description: Something that could go wrong, scored before controls (inherent), with them (current) and as targeted (residual), each likelihood times impact on the workspace's matrix.
@@ -92,6 +96,7 @@
   label: Framework
   label_plural: Frameworks
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: framework_name
   description: A set of requirements the organisation answers to, published by someone else or its own.
@@ -108,6 +113,7 @@
   label: Requirement
   label_plural: Requirements
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: ref
   search_fields: [ref, title]
@@ -144,6 +150,7 @@
   label: Assessment
   label_plural: Assessments
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: title
   description: How the organisation stands against one framework, requirement by requirement, as of a day.
@@ -167,17 +174,17 @@
       label: Refresh It
       permission: write
       condition: "doc.status == 'In Progress'"
-      contract: {effect: transactional_action, returns: {type: object, properties: {rows: {type: integer}, added: {type: integer}}}, completion: "Every assessable requirement of the framework has a row, and each row shows what its controls say today; results already entered are unchanged"}
+      contract: {agent: {money: false, destructive: false, decides: false}, effect: transactional_action, returns: {type: object, properties: {rows: {type: integer}, added: {type: integer}}}, completion: "Every assessable requirement of the framework has a row, and each row shows what its controls say today; results already entered are unchanged"}
     - name: accept_suggestions
       label: Use What the Controls Say
       permission: write
       condition: "doc.status == 'In Progress'"
-      contract: {effect: transactional_action, returns: {type: object, properties: {taken: {type: integer}}}, completion: "Each row still Not Assessed whose controls say something takes that as its result; other rows are unchanged"}
+      contract: {agent: {money: false, destructive: false, decides: false}, effect: transactional_action, returns: {type: object, properties: {taken: {type: integer}}}, completion: "Each row still Not Assessed whose controls say something takes that as its result; other rows are unchanged"}
     - name: complete_assessment
       label: Complete It
       permission: write
       condition: "doc.status == 'In Progress'"
-      contract: {effect: transactional_action, returns: {type: object, properties: {status: {type: string}, coverage: {type: [string, "null"]}}}, completion: "The assessment is Complete on the workspace's day; its rows can no longer be changed"}
+      contract: {agent: {money: false, destructive: false, decides: true}, effect: transactional_action, returns: {type: object, properties: {status: {type: string}, coverage: {type: [string, "null"]}}}, completion: "The assessment is Complete on the workspace's day; its rows can no longer be changed"}
   numbering: {template: "ASM-{YYYY}-{seq:4}"}
   list: {columns: [number, title, framework, owner, coverage, status], sort: created_at desc}
 
@@ -185,6 +192,7 @@
   label: Business Process
   label_plural: Business Processes
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: process_name
   description: Something the organisation does that must keep running, and how long it can stop.
@@ -205,6 +213,7 @@
   label: Continuity Plan
   label_plural: Continuity Plans
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: plan_name
   description: How the processes it covers are kept running or brought back. It is current while its last test passed and is still recent.
@@ -225,6 +234,7 @@
   label: Plan Test
   label_plural: Plan Tests
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: plan
   description: A test of a continuity plan on a day; it is the plan's last test while no later one exists.
@@ -251,6 +261,7 @@
   label: Control
   label_plural: Controls
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: control_name
   description: What is done to keep a risk down. It is effective while its last test passed and is still current.
@@ -271,6 +282,7 @@
   label: Control Test
   label_plural: Control Tests
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: control
   description: A test of a control on a day, with its result and the evidence for it; it is the control's last test while no later one exists.
@@ -287,6 +299,7 @@
   label: Risk Acceptance
   label_plural: Risk Acceptances
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: risk
   description: A risk above the tolerance taken on, said why, approved by a risk approver who does not own it, until it expires.
@@ -300,11 +313,11 @@
     - {name: reminded_for, type: date, read_only: true, hidden: true, no_copy: true}
   actions:
     - {name: accept_risk, label: Accept It, permission: write, condition: "doc.status == 'Draft'",
-       contract: {effect: transactional_action, returns: {type: object, properties: {status: {type: string}}}, compensate_with: revoke_acceptance, completion: "The acceptance is Accepted by the caller, a Risk Approver who does not own the risk, and the risk's treatment is Accept until the acceptance expires or is revoked"}}
+       contract: {agent: {money: false, destructive: false, decides: true}, effect: transactional_action, returns: {type: object, properties: {status: {type: string}}}, compensate_with: revoke_acceptance, completion: "The acceptance is Accepted by the caller, a Risk Approver who does not own the risk, and the risk's treatment is Accept until the acceptance expires or is revoked"}}
     - {name: reject_acceptance, label: Reject It, permission: write, condition: "doc.status == 'Draft'",
-       contract: {effect: transactional_action, returns: {type: object, properties: {status: {type: string}}}, completion: "The acceptance is Rejected by the caller; the risk is unchanged"}}
+       contract: {agent: {money: false, destructive: false, decides: true}, effect: transactional_action, returns: {type: object, properties: {status: {type: string}}}, completion: "The acceptance is Rejected by the caller; the risk is unchanged"}}
     - {name: revoke_acceptance, label: Revoke It, permission: write, condition: "doc.status == 'Accepted'",
-       contract: {effect: transactional_action, returns: {type: object, properties: {status: {type: string}}}, completion: "The acceptance is Revoked and the risk is Open again unless another acceptance still holds it"}}
+       contract: {agent: {money: false, destructive: true, decides: true}, effect: transactional_action, returns: {type: object, properties: {status: {type: string}}}, completion: "The acceptance is Revoked and the risk is Open again unless another acceptance still holds it"}}
   numbering: {template: "ACC-{YYYY}-{seq:4}"}
   list: {columns: [number, risk, expires_on, status, approver], sort: created_at desc}
 
@@ -312,6 +325,7 @@
   label: Policy
   label_plural: Policies
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: title
   description: What people are asked to follow. Published with new text, it is at its next revision, and everyone acknowledges it again.
@@ -328,17 +342,18 @@
     - {name: acknowledge_within_days, type: int, default: 14, min: 1, max: 365, description: "Days each person asked has to acknowledge a revision"}
   actions:
     - {name: publish, label: Publish It, permission: write, condition: "doc.status != 'Retired'",
-       contract: {effect: external_effect, unknown_outcome: manual, returns: {type: object, properties: {status: {type: string}, revision: {type: integer}, asked: {type: integer}}}, completion: "The policy is Published; with new text it is at its next revision, and each holder of its audience role is asked once to acknowledge it by its day"}}
+       contract: {agent: {money: false, destructive: false, decides: true}, effect: external_effect, unknown_outcome: manual, returns: {type: object, properties: {status: {type: string}, revision: {type: integer}, asked: {type: integer}}}, completion: "The policy is Published; with new text it is at its next revision, and each holder of its audience role is asked once to acknowledge it by its day"}}
     - {name: acknowledge, label: I Have Read It, permission: read, condition: "doc.status == 'Published'",
-       contract: {effect: transactional_action, returns: {type: object, properties: {acknowledged: {type: integer}}}, completion: "The caller's acknowledgement of the current revision is recorded once, and their attestation, if they were asked, is Acknowledged"}}
+       contract: {agent: {money: false, destructive: false, decides: true}, effect: transactional_action, returns: {type: object, properties: {acknowledged: {type: integer}}}, completion: "The caller's acknowledgement of the current revision is recorded once, and their attestation, if they were asked, is Acknowledged"}}
     - {name: retire, label: Retire It, permission: write, condition: "doc.status == 'Published'",
-       contract: {effect: transactional_action, returns: {type: object, properties: {status: {type: string}}}, completion: "The policy is Retired; nobody is asked for it any more"}}
+       contract: {agent: {money: false, destructive: true, decides: true}, effect: transactional_action, returns: {type: object, properties: {status: {type: string}}}, completion: "The policy is Retired; nobody is asked for it any more"}}
   list: {columns: [title, owner, revision, status, published_on], sort: title asc}
 
 - name: PolicyAcknowledgement
   label: Policy Acknowledgement
   label_plural: Policy Acknowledgements
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: person
   fields:
@@ -353,6 +368,7 @@
   label: Attestation
   label_plural: Attestations
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: person
   owner_fields: [person]
@@ -374,6 +390,7 @@
   label: Notice Rule
   label_plural: Notice Rules
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: rule_name
   description: Who is told of an incident, and within how many hours of its detection.
@@ -400,6 +417,7 @@
   label: Incident
   label_plural: Incidents
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: title
   record_reads: open
@@ -438,6 +456,7 @@
   label: Finding
   label_plural: Findings
   kind: master
+  agent: {money: false, decides: false, sends: false}
   module: grc
   title_field: title
   description: Something an audit or a test found wrong, owned and due. Closed, it says how it was fixed.
