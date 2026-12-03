@@ -7,7 +7,7 @@
 
 <br>
 
-[![Version](https://img.shields.io/badge/version-0.13.0-7c3aed?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.13.1-7c3aed?style=flat-square)](CHANGELOG.md)
 [![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![Ferrum platform](https://img.shields.io/badge/runs%20on-Ferrum-2f5bea?style=flat-square)](https://github.com/CBFerrum/Ferrum)
 ![Rust](https://img.shields.io/badge/Rust-server-b7410e?style=flat-square&logo=rust)
@@ -44,7 +44,7 @@ what and until when. It ships no control frameworks: a control names the framewo
 
 | | |
 |---|---|
-| **Version** | 0.13.0 (platform `>=0.4.0, <0.5`) |
+| **Version** | 0.13.1 (platform `>=0.4.0, <0.5`) |
 | **Kind** | Own interface at `/grc/`, plus Ferrum's generic records screens for every entity |
 | **What it adds** | 18 entities and a settings record (Business Process, Continuity Plan, Plan Test, Incident, Notice Rule, Risk, Threat, Vulnerability, Control, Control Test, Framework, Requirement, Assessment, Risk Acceptance, Policy, Policy Acknowledgement, Attestation, Finding), 10 child tables, 3 roles, 1 menu module, 3 numbered record types |
 | **Depends on** | Ferrum core only |
@@ -438,7 +438,7 @@ Compared with ServiceNow GRC (Integrated Risk Management), Archer, MetricStream,
 
 ¹ Frameworks and requirements as records, mapped from controls; one library shipped (NIST CSF 2.0 functions and categories); no mapping between frameworks.
 ² Steps with owners and days, and a required retest; no reminders or approval per step.
-³ The home page lists queues; there is no heat map or shipped report.
+³ Heat map and dashboard in Studio and in GRC's overview; printed from the browser; no board-pack document.
 ⁴ Same platform and database as the other Ferrum apps; no connector that collects evidence from them yet.
 ⁵ On-premises or private cloud options exist for some products.
 ⁶ Eramba has a free community edition and a paid enterprise edition.

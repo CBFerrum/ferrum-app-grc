@@ -40,6 +40,7 @@ export const routes: RouteObject[] = [
     errorElement: <RouteError />,
     children: [
       { index: true, lazy: () => import("./Home").then((m) => ({ Component: m.Home })) },
+      { path: "overview", lazy: () => import("./Overview").then((m) => ({ Component: m.Overview })) },
       { path: "e/:entity", lazy: page("ListView") },
       { path: "e/:entity/:id", lazy: page("FormView") },
       { path: "r/:name", lazy: page("ReportView") },

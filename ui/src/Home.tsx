@@ -41,6 +41,7 @@ const LIMIT = 5;
 export function Home() {
   useShellTitle(t("Governance and Risk"));
   const manages = can(useEntityMeta("Policy").data?.permissions, "write");
+  const reads = can(useEntityMeta("Risk").data?.permissions, "read");
   const q = useQuery({
     queryKey: ["grc", "register"],
     queryFn: async () => {
@@ -59,9 +60,12 @@ export function Home() {
     },
   });
   const create = (
-    <ButtonLink to="/e/Risk/new" variant="primary" icon="plus">
-      {t("New risk")}
-    </ButtonLink>
+    <>
+      {reads && <ButtonLink to="/overview">{t("Risk overview")}</ButtonLink>}
+      <ButtonLink to="/e/Risk/new" variant="primary" icon="plus">
+        {t("New risk")}
+      </ButtonLink>
+    </>
   );
   if (q.isPending) return (
     <PageStack>

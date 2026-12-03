@@ -3,3 +3,10 @@
 @import "../../../ferrum/web/src/index.css";
 @source "../../../ferrum/web/src";
 @source ".";
+
+/* The overview prints without its own controls. */
+@media print {
+  .grc-no-print {
+    display: none;
+  }
+}
