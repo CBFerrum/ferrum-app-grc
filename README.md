@@ -38,19 +38,20 @@ what and until when. It ships no control frameworks: a control names the framewo
 - 🏠 **Self-hosted and open source.** AGPL-3.0, on your own server and database.
 - 🧩 **Framework neutral.** No ISO, SOC 2 or NIST text is bundled and no certification is claimed. A control names
   the requirements it answers by their identifiers, so you use the framework your auditor does.
-- 🌍 **One platform.** The same records, roles, audit trail, search and assistant as the rest of Ferrum.
+- 🌍 **One platform.** The same records, roles, activity trail, search and assistant as the rest of Ferrum.
 
 ## 🎯 At a glance
 
 | | |
 |---|---|
-| **Version** | 0.13.1 (platform `>=0.4.0, <0.5`) |
+| **Version** | 0.13.1 (package `grc` 0.11.2; platform `>=0.4.0, <0.5`) |
+| **Dashboard** | 1 shipped dashboard ("Risk and compliance": 4 number cards, a heat map, 3 charts), also opened inside the app |
 | **Kind** | Own interface at `/grc/`, plus Ferrum's generic records screens for every entity |
 | **What it adds** | 18 entities and a settings record (Business Process, Continuity Plan, Plan Test, Incident, Notice Rule, Risk, Threat, Vulnerability, Control, Control Test, Framework, Requirement, Assessment, Risk Acceptance, Policy, Policy Acknowledgement, Attestation, Finding), 10 child tables, 3 roles, 1 menu module, 3 numbered record types |
 | **Depends on** | Ferrum core only |
-| **Works with** | The Ferrum assistant, audit trail, notifications and Studio; no other app is required |
+| **Works with** | The Ferrum assistant, activity trail, notifications and Studio; no other app is required |
 | **Languages** | English, Arabic (right to left), Hindi; a workspace can change any interface word |
-| **Tests** | 3 Rust tests (one walks a whole security programme end to end) and UI tests |
+| **Tests** | 8 Rust tests (one walks a whole security programme end to end, one the dashboard) and 11 interface tests |
 | **Licence** | AGPL-3.0-only |
 
 ## 📸 Screenshots
@@ -96,7 +97,7 @@ what and until when. It ships no control frameworks: a control names the framewo
 <tr>
 <td width="50%" valign="top">
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/grc-finding-list-dark.webp"><img alt="Findings" src="docs/assets/screens/grc-finding-list-light.webp"></picture>
-<p><b>🔎 Findings</b><br><sub>Track what an audit or a test found until each finding is closed with its fix.</sub></p>
+<p><b>🔎 Findings</b><br><sub>Track what a review or a test found until each finding is closed with its fix.</sub></p>
 </td>
 <td width="50%" valign="top">
 </td>
@@ -147,7 +148,7 @@ what and until when. It ships no control frameworks: a control names the framewo
   applies goes. The incident shows its next unsent deadline.
 - **Overdue.** Upkeep marks an incident whose next deadline has passed unsent and tells its owner, once per
   deadline. The home page lists open incidents first, overdue ones at the top.
-- **Sensitive.** Reads of incidents are recorded on the audit trail unless the workspace says otherwise. Keep
+- **Sensitive.** Reads of incidents are recorded on the activity trail unless the workspace says otherwise. Keep
   people's names out of the description (the erasure cannot find free text); use People Affected for the count.
 - A finding can name the incident that showed it.
 
@@ -282,7 +283,7 @@ seed:
 
 ### 🔎 Findings
 
-- **Finding.** Something an audit or a test found wrong: title, severity (Low, Medium, High, Critical), the
+- **Finding.** Something a review or a test found wrong: title, severity (Low, Medium, High, Critical), the
   control and risk it concerns, an owner, a due day and a number such as `FND-2026-0001`.
 - **States.** Open, Remediating, Closed.
 - **Overdue.** Upkeep marks a finding left open past its day as overdue. Closed, it is no longer overdue.
@@ -315,16 +316,23 @@ seed:
 - **Audit trail.** Every change to every record is kept by the platform.
 - **People's data.** The package declares where it keeps addresses: risk, control, finding and policy owners,
   testers, approvers and who acknowledged a policy. An erasure blanks a policy's owner; the others are kept as the
-  record of a decision, a test or an audit, and named in the answer. These reasons are the product's default; a
+  record of a decision, a test or a review, and named in the answer. These reasons are the product's default; a
   workspace whose own duty differs should say so to its people and change it.
 - **Hand-over.** When someone leaves, their risks, their planned and in-place controls, their open findings and their
   draft and published policies pass to whoever takes over.
+
+### 📈 Risk overview and dashboard
+
+- **A page in the app.** People who may read risks get a **Risk overview** link on the home page; it opens the "Risk and compliance" dashboard inside GRC, with each figure read as the viewer, and a **Print** button prints it from the browser. Someone who may not read risks does not see the link.
+- **Figures.** Number cards for high and critical risks, overdue findings, controls not effective and acceptances ending within 30 days; a risk heat map (current likelihood by current impact); charts of risks by level, open findings by severity and controls by last test result.
+- **Shared with roles.** The dashboard is shared with Risk Manager and Risk Approver (Studio is part of the platform). A figure whose records the viewer may not read is left out, never shown as zero: the approver sees no finding figure.
 
 ### 🌍 Interface
 
 - **Its own pages.** `/grc/` shows four queues: open findings (overdue ones flagged), controls to test, risks
   worst first with a level colour, and policies with their revision.
 - **Languages.** Arabic and Hindi words and names, with right-to-left layout.
+- **Agents.** Every action declares what an agent may do with it. Completing an assessment, accepting a risk, publishing, acknowledging and retiring a policy stay a person's decision; revoking an acceptance and retiring a policy are destructive; publishing a policy is marked as an effect outside the installation. Nothing moves money.
 - **Assistant.** The Ferrum assistant knows what the records mean and suggests questions such as "What are our
   highest risks after their controls?" and "Who has not acknowledged the current revision of a policy?"
 - **Phone.** The pages work on a phone's browser.
@@ -344,7 +352,7 @@ flowchart LR
 ```
 
 A risk is mitigated by controls that are tested, or accepted for a time by someone who does not own it. A gap that a test
-or an audit finds is recorded as a finding, which an owner closes with a fix. Upkeep keeps the clock: it expires
+or a review finds is recorded as a finding, which an owner closes with a fix. Upkeep keeps the clock: it expires
 acceptances, marks stale controls and flags overdue findings.
 
 ```mermaid
@@ -378,7 +386,7 @@ Each person acknowledges each revision once. New text means a new revision and a
 | **Plan Test** | A test of a plan on a day | Plan, tested on, tester, kind, result, recovered in hours, met recovery time, evidence, notes |
 | **Incident** | Something that happened | Number, title, kind, severity, owner, detected, contained and resolved at, status, personal data affected, people affected, risk, notices (rule, recipient, due at, sent at, reference), next notice due, notice overdue, lessons |
 | **Notice Rule** | Who is told, within how many hours | Name, recipient, hours, personal data only, from severity, disabled |
-| **Finding** | A gap an audit or test found | Number, title, severity, control, risk, owner, due on, status, remediation, steps (title, owner, due on, done, done on), retest required, retest, overdue |
+| **Finding** | A gap a review or test found | Number, title, severity, control, risk, owner, due on, status, remediation, steps (title, owner, due on, done, done on), retest required, retest, overdue |
 | **Governance Settings** | Workspace settings | Tolerance, test interval, scale and level bands, reminder days |
 | Control on a risk (child) | A control named by a risk | Control |
 | Evidence (child) | A file on a test | Title, file |
@@ -396,7 +404,7 @@ The app ships no reports and no print formats. Use the platform's report builder
 
 | With | How | Needs |
 |---|---|---|
-| **Ferrum platform** | Roles, audit trail, search, notifications, the assistant, Studio and the report builder | Platform core |
+| **Ferrum platform** | Roles, activity trail, search, notifications, the assistant, Studio and the report builder | Platform core |
 | **Customize and Studio** | Add fields to any record, rules, automations and your own reports | Studio rights |
 | **IT Service Management** | `grc_itsm`: an asset on a risk and a control can name a configuration item | Both packages installed; opening the item needs ITSM's rights |
 | **Other Ferrum apps** | Records live in one database, so a report or automation can read them | None |
@@ -456,7 +464,7 @@ Compared with ServiceNow GRC (Integrated Risk Management), Archer, MetricStream,
 - 🧪 **Evidence is required**, and a control stops counting as working when its test goes stale.
 - 📜 **Revision-aware policies**: new text means a new revision and a new round of acknowledgements.
 - 🧩 **Framework neutral**, with no bundled text to license and no certification claimed.
-- 🏠 **Self-hosted, open source, one platform**, with the audit trail, roles and assistant of the rest of Ferrum.
+- 🏠 **Self-hosted, open source, one platform**, with the activity trail, roles and assistant of the rest of Ferrum.
 - 🌍 **Arabic and Hindi**, right-to-left layout.
 
 ### 🚧 Where the leaders are still ahead
@@ -475,6 +483,9 @@ Compared with ServiceNow GRC (Integrated Risk Management), Archer, MetricStream,
 
 ### ✅ Recently shipped
 
+- [x] **0.13.1.** The risk dashboard opens inside the app as a Risk overview page, with a Print button.
+- [x] **0.13.0.** A shipped "Risk and compliance" dashboard: number cards, a risk heat map and charts, each person seeing only what they may read.
+- [x] **0.12.1.** Every action says what an agent may do with it.
 - [x] **0.12.0.** Every action's contract says its effect and what it returns.
 - [x] **0.11.0.** Business continuity: processes with recovery objectives, plans, and plan tests that go stale.
 - [x] **0.10.0.** An incident and breach register, with notice deadlines kept as rules and the owner told when one passes.
@@ -500,7 +511,7 @@ Compared with ServiceNow GRC (Integrated Risk Management), Archer, MetricStream,
 ### 🔜 Next up
 
 - [ ] **Several approvers** on an acceptance.
-- [ ] **Reports**: risk heat map, control coverage, overdue findings and an audit export.
+- [ ] **Reports**: control coverage and an export for auditors (the risk heat map and overdue findings are on the dashboard).
 - [ ] **Test assignment.** A test due on a day for a named tester.
 
 ### 🔭 Later
